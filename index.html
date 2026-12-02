@@ -66,6 +66,8 @@ nav button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7}nav
 <input type="file" id="fj" accept=".json,application/json" hidden>
 <input type="file" id="fm" accept=".md,.markdown,text/markdown,text/plain" multiple hidden>
 <input type="file" id="fp" accept="image/*" hidden>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden>
+<input type="file" id="fa" accept="image/*,application/pdf" multiple hidden>
 <script>
 const K='recipebox.v1',$=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
 const seed=()=>({v:1,backup:0,
@@ -92,7 +94,7 @@ const hd=(t,b='',x='')=>`<header><div class=hr><h1>${t}</h1><div class=hb>${b}</
 function card(r){const s=ui.sel&&ui.pick.has(r.id);return `<div class="card ${s?'sel':''}" data-a=open data-id=${r.id}>${ui.sel?'<div class=ck0></div>':''}${r.img?`<img src="${E(r.img)}" alt="" loading=lazy>`:'<div class=ph></div>'}<div><b>${E(r.title)}</b><small>${[r.cat,tmeta(r)].filter(Boolean).map(E).join(' · ')}</small></div></div>`}
 function render(){const t=ui.tab;$('#main').innerHTML=t=='r'?vR():t=='c'?vC():t=='n'?vN():vS();
 $('#nav').innerHTML=[['r','🍽','Recipes'],['c','🔖','Collections'],['n','📝','Notes'],['s','⚙️','Settings']].map(([k,i,l])=>`<button data-a=tab data-v=${k} class="${t==k?'on':''}"><i>${i}</i>${l}</button>`).join('');if(t=='r')list();else bar()}
-function vR(){const n=ui.tags.length;return hd('Recipes',`<button data-a=selmode>${ui.sel?'Done':'Select'}</button><button data-a=paste>Paste</button><button data-a=new style="font-size:24px">+</button>`,`<input class=q id=q type=search name=rbq placeholder="Search" autocomplete=off autocorrect=off autocapitalize=off spellcheck=false value="${E(ui.q)}" enterkeyhint=search><div class=pills><button class="pl ${n?'on':''}" data-a=filter>Filters${n?' · '+n:''}</button><button class="pl ${ui.cat?'':'on'}" data-a=cat data-v="">All</button>${S.cats.map(c=>`<button class="pl ${ui.cat===c?'on':''}" data-a=cat data-v="${E(c)}">${E(c)}</button>`).join('')}</div>`)+'<div class=pad id=list></div>'}
+function vR(){const n=ui.tags.length;return hd('Recipes',`<button data-a=selmode>${ui.sel?'Done':'Select'}</button><button data-a=paste>Paste</button><button data-a=ai>✨ AI</button><button data-a=new style="font-size:24px">+</button>`,`<input class=q id=q type=search name=rbq placeholder="Search" autocomplete=off autocorrect=off autocapitalize=off spellcheck=false value="${E(ui.q)}" enterkeyhint=search><div class=pills><button class="pl ${n?'on':''}" data-a=filter>Filters${n?' · '+n:''}</button><button class="pl ${ui.cat?'':'on'}" data-a=cat data-v="">All</button>${S.cats.map(c=>`<button class="pl ${ui.cat===c?'on':''}" data-a=cat data-v="${E(c)}">${E(c)}</button>`).join('')}</div>`)+'<div class=pad id=list></div>'}
 function list(){const f=filtered();$('#list').innerHTML=f.length?f.map(card).join(''):`<p class=em>${S.recipes.length?'No recipes match these filters.':'No recipes yet. Tap + to add one, or Paste to import from the web.'}</p>`;bar()}
 function bar(){const b=$('#bar');if(!ui.sel||ui.tab=='s'||ui.tab=='n'){b.className='';return}b.className='on';b.innerHTML=`<button data-a=selall>All filtered</button><button data-a=gprint>Print</button><button data-a=gshare>Text</button><button data-a=gmd>.md</button><button data-a=gtag>Tag</button><span class=mu style="width:100%;text-align:center;font-size:12px;color:inherit;opacity:.7">${ui.pick.size} selected</span>`}
 function grouped(rs){const g={};rs.forEach(r=>(g[r.cat||'Uncategorized']=g[r.cat||'Uncategorized']||[]).push(r));const ix=k=>S.cats.indexOf(k)<0?99:S.cats.indexOf(k);return Object.keys(g).sort((a,b)=>ix(a)-ix(b)||a.localeCompare(b)).map(k=>`<h4>${E(k)}</h4>`+g[k].sort((a,b)=>a.title.localeCompare(b.title)).map(card).join('')).join('')}
@@ -101,6 +103,7 @@ function md(t){let o='',ul=0;const il=s=>E(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b
 function vN(){return hd('Notes','<button data-a=newnote style="font-size:24px">+</button>')+'<div class=pad>'+S.notes.map(n=>`<div class=card data-a=note data-id=${n.id}><div><b>${E(n.title)}</b><small>${E((n.body||'').replace(/[#*\-]/g,'').slice(0,70))}</small></div></div>`).join('')+'</div>'}
 const lst=(k,label)=>`<h3>${label}</h3>`+S[k].map((o,i)=>`<div class=row><span>${E(k=='colls'?o.name+' ('+o.tags.join(' + ')+')':o)}</span><button data-a=ren data-k=${k} data-i=${i}>Rename</button><button data-a=del data-k=${k} data-i=${i} style="color:#c0392b">Delete</button></div>`).join('')+`<div class=row><input class=fl id=add-${k} placeholder="Add new…" style="margin:6px 0"><button data-a=add data-k=${k}>Add</button></div>`;
 function vS(){return hd('Settings')+`<div class=pad><div class=sec>${lst('cats','Categories')}</div><div class=sec>${lst('tags','Tags')}</div><div class=sec>${lst('colls','Smart collections')}</div>
+<div class=sec><h3>AI importer (Gemini, free)</h3><p class=mu style="margin:0 0 8px">Get a free key at aistudio.google.com/apikey. The key stays on this device and is not included in backups. On the free tier, Google may use submitted content to improve its products.</p><input class=fl id=ai-k type=password autocomplete=off placeholder="Gemini API key" value="${E(AI.key)}"><input class=fl id=ai-m list=aim autocomplete=off autocapitalize=off placeholder="Model" value="${E(AI.model)}"><datalist id=aim><option>gemini-flash-latest</option><option>gemini-flash-lite-latest</option><option>gemini-2.5-flash</option><option>gemini-2.5-flash-lite</option></datalist><button class=btn data-a=aisave>Save AI settings</button></div>
 <div class=sec><h3>Backup &amp; restore</h3><p class=mu style="margin:0">Last backed up: ${S.backup?new Date(S.backup).toLocaleString():'never'}</p><button class=btn data-a=bk>Export backup (.json)</button><button class="btn g" data-a=rs>Restore from backup</button></div>
 <div class=sec><h3>Markdown (iCloud Drive)</h3><p class=mu style="margin:0">Save .md files to iCloud Drive from the share sheet.</p><button class=btn data-a=mdall>Export all recipes (.md)</button><button class="btn g" data-a=mdin>Import .md files</button></div></div>`}
 /* filters */
@@ -177,6 +180,56 @@ over:()=>{if(!confirm('Replace ALL current data?'))return;S=Object.assign(seed()
 function bsheet(){sheet(`<h2>Tag ${ui.pick.size} recipes</h2><h3>Set category (optional)</h3><select class=fl id=b-c><option value="">Keep current</option>${S.cats.map(c=>`<option>${E(c)}</option>`).join('')}</select><h3>Add tags</h3>${chips(S.tags,t=>ui.bt.includes(t),'bt')}<button class=btn data-a=bapply>Apply</button>`)}
 function nsheet(n){sheet(`<h2>${E(n.title)}</h2><div class=nt>${md(n.body)}</div><button class="btn g" data-a=nedit data-id=${n.id}>Edit</button>`)}
 function nedit(n){sheet(`<h2>${n._new?'New note':'Edit note'}</h2><input class=fl id=n-t placeholder="Title" value="${E(n.title)}"><textarea class=fl id=n-b style="min-height:260px" placeholder="Markdown: ## heading, - list, **bold**">${E(n.body)}</textarea><button class=btn data-a=nsave data-id=${n.id}>Save note</button>${n._new?'':`<button class="btn g r" data-a=ndel data-id=${n.id}>Delete</button>`}`)}
+/* AI importer (Gemini free tier) */
+const AIK='recipebox.ai',AD={key:'',model:'gemini-flash-latest'};let aiEst=false;
+let AI=(()=>{try{return Object.assign({},AD,JSON.parse(localStorage.getItem(AIK)))}catch(e){return{...AD}}})();
+const RS=(()=>{const s={type:'STRING'},n=Object.fromEntries(['per',...NK.map(k=>k[0])].map(k=>[k,s]));return{type:'OBJECT',properties:{title:s,summary:s,category:s,tags:{type:'ARRAY',items:s},prep:s,cook:s,ingredients:{type:'ARRAY',items:s},steps:{type:'ARRAY',items:s},notes:s,nutrition:{type:'OBJECT',properties:n},blocked:{type:'BOOLEAN'}},required:['title']}})();
+const aiPrompt=src=>`You are a recipe extractor. ${src}
+Return ONLY one JSON object (no markdown fences) with keys: title, summary (1-2 sentences), category, tags (array), prep, cook, ingredients (array, one item each, with quantity), steps (array, one step each, no numbering), notes, nutrition {per,cal,pro,carb,fat,fiber,sugar,sod}, blocked.
+Rules: keep the recipe's ORIGINAL language for every text field; never translate. Transcribe faithfully; do not invent ingredients or steps. "category" must be exactly one of ${JSON.stringify(S.cats)} or "" if none fits. "tags" may only use values from ${JSON.stringify(S.tags)}. prep/cook are short times like "15 min" in the source's language. Put servings/yield and any tips in notes. Nutrition: ${aiEst?'if not stated, estimate per serving and set per to "1 serving (estimated)"':'only values stated in the source, otherwise empty strings'}. If the content is unreadable, empty, or the page could not be accessed, return {"blocked":true,"title":""}.`;
+const jparse=t=>{t=t.replace(/```json|```/g,'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))};
+const b64=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)});
+const aiImg=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.src=fr.result};fr.readAsDataURL(f)});
+async function callAI(parts,url){
+ if(!AI.key){toast('Add your Gemini API key in Settings first');return null}
+ if(!navigator.onLine){toast('You are offline');return null}
+ const body={contents:[{parts}],generationConfig:{temperature:.2}};
+ if(url)body.tools=[{url_context:{}}];else{body.generationConfig.responseMimeType='application/json';body.generationConfig.responseSchema=RS}
+ const order=[AI.model||AD.model,'gemini-2.5-flash-lite','gemini-2.5-flash'].map(m=>m.replace(/^models\//,'')).filter((m,i,x)=>x.indexOf(m)==i);let r,j;
+ for(let i=0;i<order.length;i++){
+  r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(order[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AI.key},body:JSON.stringify(body)});
+  j=await r.json().catch(()=>({}));
+  if(r.ok){let g=0;try{const o=jparse((((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join(''));g=!!(o.title||o.blocked)}catch(e){}
+   if(g||i==order.length-1)break;toast('Unclear result — trying '+order[i+1]);continue}
+  if((r.status==503||r.status==429)&&i<order.length-1){toast('Busy — trying '+order[i+1]);continue}
+  break}
+ if(!r.ok){const m=(j.error&&j.error.message)||('Error '+r.status);throw new Error(r.status==429?'Free-tier limit reached on all fallback models. Wait a minute and try again.':r.status==503?'Gemini is overloaded right now. Try again shortly.':((r.status==400&&/API key/i.test(m))||r.status==403)?'API key rejected. Check it in Settings.':r.status==404?'Model not found. Check the model name in Settings.':m)}
+ const c=(j.candidates||[])[0];
+ if(!c)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason?'Blocked: '+j.promptFeedback.blockReason:'No response from the model.');
+ const meta=(c.urlContextMetadata||c.url_context_metadata||{}).urlMetadata||(c.urlContextMetadata||c.url_context_metadata||{}).url_metadata||[];
+ return{text:((c.content||{}).parts||[]).map(p=>p.text||'').join(''),failed:!!url&&meta.length>0&&meta.every(m=>!/SUCCESS/.test(m.urlRetrievalStatus||m.url_retrieval_status||''))}}
+function mapAI(o,src){const ci=(a,v)=>a.find(x=>x.toLowerCase()==String(v||'').trim().toLowerCase()),jn=a=>(Array.isArray(a)?a:String(a||'').split('\n')).map(x=>String(x).trim()).filter(Boolean).join('\n'),n=o.nutrition||{};
+return{id:uid(),_new:1,img:'',title:String(o.title||'').trim(),sum:String(o.summary||'').trim(),cat:ci(S.cats,o.category)||'',tags:(o.tags||[]).map(t=>ci(S.tags,t)).filter((t,i,a)=>t&&a.indexOf(t)==i),prep:String(o.prep||''),cook:String(o.cook||''),ing:jn(o.ingredients),steps:jn(o.steps),notes:[o.notes,src&&'Source: '+src].filter(Boolean).join('\n\n'),nut:Object.fromEntries(['per',...NK.map(k=>k[0])].map(k=>[k,String(n[k]||'').trim()]))}}
+function aiFallback(u){sheet(`<h2>Couldn't read that page</h2><p class=mu>The site may block automated access. Open it in Safari, select all, copy, then paste the text here.</p><textarea class=fl id=ai-ft style="min-height:200px" placeholder="Paste page text…"></textarea><button class=btn data-a=aitext data-src="${E(u)}">Import pasted text</button><button class="btn g" data-a=close>Cancel</button>`)}
+async function aiRun(parts,url,src){
+ if(!AI.key){toast('Add your Gemini API key in Settings first');return}
+ sheet('<h2>Reading recipe…</h2><p class=mu>This can take 10–30 seconds.</p>');
+ try{const r=await callAI(parts,url);if(!r)return closeSheet();let o=null;try{o=jparse(r.text)}catch(e){}
+  if(url&&(r.failed||!o||o.blocked||!o.title||!(o.ingredients||[]).length))return aiFallback(src);
+  if(!o||o.blocked||!o.title)throw new Error('No recipe found in that content.'+(r.text?' Model replied: '+r.text.slice(0,160):''));
+  closeSheet();setTimeout(()=>{editor(mapAI(o,src));toast('Review, then save')},300)
+ }catch(e){sheet(`<h2>Import failed</h2><p>${E(e.message)}</p><button class=btn data-a=ai>Try again</button><button class="btn g" data-a=close>Close</button>`)}}
+async function aiFiles(fs){if(!fs.length)return;if(!AI.key)return toast('Add your Gemini API key in Settings first');sheet('<h2>Preparing…</h2>');
+ const parts=[{text:aiPrompt('Extract the single recipe shown in the attached image(s)/PDF (handwriting and cookbook pages included; multiple pages belong to one recipe).')}];
+ for(const f of fs){if(f.type=='application/pdf'){if(f.size>15e6){toast('PDF too large (max ~15 MB)');return closeSheet()}parts.push({inline_data:{mime_type:'application/pdf',data:await b64(f)}})}else parts.push({inline_data:{mime_type:'image/jpeg',data:await aiImg(f)}})}
+ aiRun(parts,false,'')}
+Object.assign(A,{
+ai:()=>sheet(`<h2>AI import</h2><p class=mu style="margin:0 0 10px">Photo, PDF, web link or text → a filled recipe form to review.${AI.key?'':' <b>Add your free Gemini API key in Settings first.</b>'}</p><button class=btn data-a=aicam>📷 Take photo</button><button class="btn g" data-a=aifile>Photos / PDF from Files</button><h3>Web link</h3><input class=fl id=ai-u type=url inputmode=url placeholder="https://…"><button class="btn g" data-a=aiurl>Import from link</button><h3>Pasted text</h3><textarea class=fl id=ai-t placeholder="Paste a recipe in any language…"></textarea><button class="btn g" data-a=aitext>Import pasted text</button><button class="pl ${aiEst?'on':''}" data-a=aiest>Estimate nutrition if missing</button>`),
+aiest:t=>{aiEst=!aiEst;t.classList.toggle('on',aiEst)},aicam:()=>$('#fc').click(),aifile:()=>$('#fa').click(),
+aiurl:()=>{const u=$('#ai-u').value.trim();if(!/^https?:\/\/\S+$/i.test(u))return toast('Enter a full link starting with https://');aiRun([{text:aiPrompt('Read the recipe page at this URL using the URL tool and extract the recipe: '+u)}],true,u)},
+aitext:t=>{const v=(($('#ai-ft')||$('#ai-t'))||{value:''}).value.trim();if(!v)return toast('Paste some text first');aiRun([{text:aiPrompt('Extract the recipe from the text below.')},{text:v}],false,t.dataset.src||'')},
+aisave:()=>{AI.key=$('#ai-k').value.trim();AI.model=$('#ai-m').value.trim()||AD.model;try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}toast('AI settings saved')}});
+['fc','fa'].forEach(i=>$('#'+i).onchange=e=>{const fs=[...e.target.files];e.target.value='';aiFiles(fs)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t,e)});
 document.addEventListener('input',e=>{if(e.target.id=='q'){ui.q=e.target.value;list()}});
 $('#fp').onchange=async e=>{const f=e.target.files[0];if(!f)return;ed.img=await compress(f);const p=$('#e-pv');p.src=ed.img;p.style.display='';$('#e-u').value='';e.target.value=''};
